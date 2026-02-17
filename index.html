@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablica Ogłoszeń – Józefosław</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    color: #333;
+}
+
+header {
+    text-align: center;
+    padding: 40px 20px;
+    color: white;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.form-box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+}
+
+.form-box input, 
+.form-box textarea, 
+.form-box select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.form-box button {
+    background: #667eea;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.form-box button:hover {
+    background: #5a67d8;
+    transform: scale(1.02);
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.controls input, .controls select {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+.announcements {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    overflow: hidden;
+    animation: fadeIn 0.4s ease;
+    position: relative;
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+.card h3 { margin: 0 0 10px 0; }
+
+.category {
+    display: inline-block;
+    background: #48bb78;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.date {
+    font-size: 12px;
+    color: gray;
+    margin-top: 10px;
+}
+
+.delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: crimson;
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📌 Tablica Ogłoszeń – Józefosław</h1>
+    <p>Lokalna społeczność • Dodaj swoje ogłoszenie</p>
+</header>
+
+<div class="container">
+
+    <div class="form-box">
+        <input type="text" id="title" placeholder="Tytuł ogłoszenia">
+        <textarea id="description" placeholder="Treść ogłoszenia" rows="3"></textarea>
+        <select id="category">
+            <option>Sprzedam</option>
+            <option>Kupię</option>
+            <option>Usługi</option>
+            <option>Oddam za darmo</option>
+            <option>Wydarzenia</option>
+            <option>Inne</option>
+        </select>
+        <input type="text" id="contact" placeholder="Kontakt">
+        <input type="file" id="imageInput" accept="image/*">
+        <button onclick="addAnnouncement()">Dodaj ogłoszenie</button>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="🔍 Wyszukaj..." oninput="renderAnnouncements()">
+        <select id="filterCategory" onchange="renderAnnouncements()">
+            <option value="">Wszystkie kategorie</option>
+            <option>Sprzedam</option>
+            <option>Kupię</option>
+            <option>Usługi</option>
+            <option>Oddam za darmo</option>
+            <option>Wydarzenia</option>
+            <option>Inne</option>
+        </select>
+    </div>
+
+    <div class="announcements" id="announcements"></div>
+
+</div>
+
+<script>
+let announcements = JSON.parse(localStorage.getItem("announcements")) || [];
+
+function saveToStorage() {
+    localStorage.setItem("announcements", JSON.stringify(announcements));
+}
+
+function renderAnnouncements() {
+    const container = document.getElementById("announcements");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const filter = document.getElementById("filterCategory").value;
+
+    container.innerHTML = "";
+
+    announcements.forEach((item, index) => {
+        if (
+            (item.title.toLowerCase().includes(search) || item.description.toLowerCase().includes(search)) &&
+            (filter === "" || item.category === filter)
+        ) {
+            container.innerHTML += `
+            <div class="card">
+                <button class="delete-btn" onclick="deleteAnnouncement(${index})">×</button>
+                ${item.image ? `<img src="${item.image}">` : ""}
+                <div class="card-content">
+                    <span class="category">${item.category}</span>
+                    <h3>${item.title}</h3>
+                    <p>${item.description}</p>
+                    <small><strong>Kontakt:</strong> ${item.contact}</small>
+                    <div class="date">Dodano: ${item.date}</div>
+                </div>
+            </div>
+            `;
+        }
+    });
+}
+
+function addAnnouncement() {
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+    const category = document.getElementById("category").value;
+    const contact = document.getElementById("contact").value;
+    const imageFile = document.getElementById("imageInput").files[0];
+
+    if (!title || !description) {
+        alert("Uzupełnij tytuł i opis!");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        announcements.unshift({
+            title,
+            description,
+            category,
+            contact,
+            image: imageFile ? e.target.result : null,
+            date: new Date().toLocaleString()
+        });
+        saveToStorage();
+        renderAnnouncements();
+    };
+
+    if (imageFile) {
+        reader.readAsDataURL(imageFile);
+    } else {
+        reader.onload({ target: { result: null } });
+    }
+
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("contact").value = "";
+    document.getElementById("imageInput").value = "";
+}
+
+function deleteAnnouncement(index) {
+    announcements.splice(index, 1);
+    saveToStorage();
+    renderAnnouncements();
+}
+
+renderAnnouncements();
+</script>
+
+</body>
+</html>
